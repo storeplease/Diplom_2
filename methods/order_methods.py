@@ -1,19 +1,12 @@
 import allure
-import requests
+from methods.base_methods import BaseMethods
 from data import BASE_URL, ENDPOINTS, INGREDIENTS
 
 
-class OrderMethods:
+class OrderMethods(BaseMethods):
 
     def __init__(self):
         self.base_url = BASE_URL
-
-    @staticmethod
-    def _parse_response(response):
-        try:
-            return response.json()
-        except requests.exceptions.JSONDecodeError:
-            return response.text
 
     @staticmethod
     def _resolve_ingredients(ingredient_names):
@@ -28,13 +21,12 @@ class OrderMethods:
             headers['Authorization'] = access_token
         ingredients = self._resolve_ingredients(ingredient_names)
         payload = {'ingredients': ingredients}
-        response = requests.post(f'{self.base_url}{ENDPOINTS["orders"]}', json=payload, headers=headers, timeout=10)
-        return self._parse_response(response), response.status_code
+        return self._post(f'{self.base_url}{ENDPOINTS["orders"]}', json=payload, headers=headers)
 
     @allure.step('Получение заказов пользователя')
     def get_orders(self, access_token=None):
         headers = {}
         if access_token:
             headers['Authorization'] = access_token
-        response = requests.get(f'{self.base_url}{ENDPOINTS["orders"]}', headers=headers, timeout=10)
-        return self._parse_response(response), response.status_code
+        return self._get(f'{self.base_url}{ENDPOINTS["orders"]}', headers=headers)
+
